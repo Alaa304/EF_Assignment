@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -24,5 +25,10 @@ namespace EF_Session02
         [Range(18,60)]
         public int Age { get; set; }
         public int Dep_Id { get; set; }
+        [InverseProperty(nameof(Department.Students))]
+        public Department Department { get; set; }
+        [InverseProperty(nameof(Stud_Course.Student))]
+        public ICollection<Stud_Course> StudenCourss { set; get; } = new HashSet<Stud_Course>();
+
     }
 }

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace EF_Session02.Migrations
+namespace EF_Assignment.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     partial class AppDbContextModelSnapshot : ModelSnapshot
@@ -43,9 +43,30 @@ namespace EF_Session02.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("Top_ID")
+                        .HasColumnType("int");
+
                     b.HasKey("ID");
 
+                    b.HasIndex("Top_ID")
+                        .IsUnique();
+
                     b.ToTable("Courses");
+                });
+
+            modelBuilder.Entity("EF_Session02.Course_Inst", b =>
+                {
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InstructorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CourseId", "InstructorId");
+
+                    b.HasIndex("InstructorId");
+
+                    b.ToTable("Course_Inst");
                 });
 
             modelBuilder.Entity("EF_Session02.Department", b =>
@@ -55,6 +76,9 @@ namespace EF_Session02.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("HeadID")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("HiringDate")
                         .ValueGeneratedOnAdd()
@@ -67,6 +91,9 @@ namespace EF_Session02.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("ID");
+
+                    b.HasIndex("HeadID")
+                        .IsUnique();
 
                     b.ToTable("Departments");
                 });
@@ -84,6 +111,9 @@ namespace EF_Session02.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<int>("Dept_ID")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("HourRateBouns")
                         .HasColumnType("decimal(10,2)");
 
@@ -97,7 +127,24 @@ namespace EF_Session02.Migrations
 
                     b.HasKey("ID");
 
+                    b.HasIndex("Dept_ID");
+
                     b.ToTable("Instructors");
+                });
+
+            modelBuilder.Entity("EF_Session02.Stud_Course", b =>
+                {
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.HasKey("StudentId", "CourseId");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("Stud_Course");
                 });
 
             modelBuilder.Entity("EF_Session02.Student", b =>
@@ -131,6 +178,8 @@ namespace EF_Session02.Migrations
 
                     b.HasKey("ID");
 
+                    b.HasIndex("Dep_Id");
+
                     b.ToTable("Students");
                 });
 
@@ -142,6 +191,9 @@ namespace EF_Session02.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
 
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -149,6 +201,121 @@ namespace EF_Session02.Migrations
                     b.HasKey("ID");
 
                     b.ToTable("Topics");
+                });
+
+            modelBuilder.Entity("EF_Session02.Course", b =>
+                {
+                    b.HasOne("EF_Session02.Topic", "Topic")
+                        .WithOne("Course")
+                        .HasForeignKey("EF_Session02.Course", "Top_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Topic");
+                });
+
+            modelBuilder.Entity("EF_Session02.Course_Inst", b =>
+                {
+                    b.HasOne("EF_Session02.Course", "Course")
+                        .WithMany("Course_Insts")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EF_Session02.Instructor", "Instructor")
+                        .WithMany("Course_Insts")
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Instructor");
+                });
+
+            modelBuilder.Entity("EF_Session02.Department", b =>
+                {
+                    b.HasOne("EF_Session02.Instructor", "Head")
+                        .WithOne("HeadOfDepartment")
+                        .HasForeignKey("EF_Session02.Department", "HeadID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Head");
+                });
+
+            modelBuilder.Entity("EF_Session02.Instructor", b =>
+                {
+                    b.HasOne("EF_Session02.Department", "Department")
+                        .WithMany("Instructors")
+                        .HasForeignKey("Dept_ID")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("EF_Session02.Stud_Course", b =>
+                {
+                    b.HasOne("EF_Session02.Course", "Course")
+                        .WithMany("StudenCourss")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EF_Session02.Student", "Student")
+                        .WithMany("StudenCourss")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("EF_Session02.Student", b =>
+                {
+                    b.HasOne("EF_Session02.Department", "Department")
+                        .WithMany("Students")
+                        .HasForeignKey("Dep_Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("EF_Session02.Course", b =>
+                {
+                    b.Navigation("Course_Insts");
+
+                    b.Navigation("StudenCourss");
+                });
+
+            modelBuilder.Entity("EF_Session02.Department", b =>
+                {
+                    b.Navigation("Instructors");
+
+                    b.Navigation("Students");
+                });
+
+            modelBuilder.Entity("EF_Session02.Instructor", b =>
+                {
+                    b.Navigation("Course_Insts");
+
+                    b.Navigation("HeadOfDepartment")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EF_Session02.Student", b =>
+                {
+                    b.Navigation("StudenCourss");
+                });
+
+            modelBuilder.Entity("EF_Session02.Topic", b =>
+                {
+                    b.Navigation("Course")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
